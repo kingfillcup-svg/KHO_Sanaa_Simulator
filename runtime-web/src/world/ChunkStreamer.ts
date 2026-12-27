@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { PoiRecord, RoadSegment, WeatherMode, WorldChunk, WorldManifest } from '../types/world';
 import {
   createAsphaltTexture,
@@ -17,6 +18,7 @@ export interface RoadFrame {
   rightZ: number;
   lateralOffset: number;
   halfRoadWidth: number;
+  slopePitch: number;
   isRoundabout: boolean;
   found: boolean;
 }
@@ -237,6 +239,8 @@ export class ChunkStreamer {
     const centerX = bestSeg.p0[0] + dx * bestT;
     const centerZ = bestSeg.p0[2] + dz * bestT;
     const groundY = bestSeg.p0[1] + (bestSeg.p1[1] - bestSeg.p0[1]) * bestT;
+    const segDy = bestSeg.p1[1] - bestSeg.p0[1];
+    const slopePitch = Math.atan2(segDy, len);
     const lateralOffset = (x - centerX) * rightX + (z - centerZ) * rightZ;
 
     return {
@@ -249,6 +253,7 @@ export class ChunkStreamer {
       rightZ,
       lateralOffset,
       halfRoadWidth: bestSeg.width_m * 0.5,
+      slopePitch,
       isRoundabout: bestSeg.is_roundabout,
       found: true,
     };
@@ -283,7 +288,15 @@ export class ChunkStreamer {
 
     const polePositions: Array<{ x: number; y: number; z: number; yaw: number }> = [];
 
-    // 1. Road segments + yellow/black interlock center median
+    // 1. Road segments + yellow/black interlock center median (AAA Merged BufferGeometry = 2 draw calls per chunk!)
+    const roadGeos: THREE.BufferGeometry[] = [];
+    const medGeos: THREE.BufferGeometry[] = [];
+    const xform = new THREE.Matrix4();
+    const quat = new THREE.Quaternion();
+    const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3(1, 1, 1);
+
     for (let i = 0; i < chunk.road_segments.length; i++) {
       const seg = chunk.road_segments[i];
       const dx = seg.p1[0] - seg.p0[0];
@@ -296,26 +309,44 @@ export class ChunkStreamer {
       const yaw = Math.atan2(dx, dz);
       const pitch = -Math.atan2(dy, len);
 
-      const roadMesh = new THREE.Mesh(new THREE.BoxGeometry(seg.width_m, 0.26, len + 0.45), this.asphaltMat);
-      roadMesh.position.set(mx, my - 0.13, mz);
-      roadMesh.rotation.order = 'YXZ';
-      roadMesh.rotation.y = yaw;
-      roadMesh.rotation.x = pitch;
-      roadMesh.receiveShadow = true;
-      group.add(roadMesh);
+      euler.set(pitch, yaw, 0, 'YXZ');
+      quat.setFromEuler(euler);
+
+      const rg = new THREE.BoxGeometry(seg.width_m, 0.26, len + 0.45);
+      pos.set(mx, my - 0.13, mz);
+      xform.compose(pos, quat, scl);
+      rg.applyMatrix4(xform);
+      roadGeos.push(rg);
 
       if (!seg.is_roundabout && seg.median_width_m > 0.2) {
-        const med = new THREE.Mesh(new THREE.BoxGeometry(seg.median_width_m, 0.30, len + 0.35), this.medianMat);
-        med.position.set(mx, my + 0.15, mz);
-        med.rotation.order = 'YXZ';
-        med.rotation.y = yaw;
-        med.rotation.x = pitch;
-        med.receiveShadow = true;
-        group.add(med);
+        const mg = new THREE.BoxGeometry(seg.median_width_m, 0.30, len + 0.35);
+        pos.set(mx, my + 0.15, mz);
+        xform.compose(pos, quat, scl);
+        mg.applyMatrix4(xform);
+        medGeos.push(mg);
       }
 
       if (i % 6 === 0 && !seg.is_roundabout) {
         polePositions.push({ x: mx, y: my, z: mz, yaw });
+      }
+    }
+
+    if (roadGeos.length > 0) {
+      const mergedRoad = mergeGeometries(roadGeos, false);
+      roadGeos.forEach((g) => g.dispose());
+      if (mergedRoad) {
+        const roadMesh = new THREE.Mesh(mergedRoad, this.asphaltMat);
+        roadMesh.receiveShadow = true;
+        group.add(roadMesh);
+      }
+    }
+    if (medGeos.length > 0) {
+      const mergedMed = mergeGeometries(medGeos, false);
+      medGeos.forEach((g) => g.dispose());
+      if (mergedMed) {
+        const medMesh = new THREE.Mesh(mergedMed, this.medianMat);
+        medMesh.receiveShadow = true;
+        group.add(medMesh);
       }
     }
 

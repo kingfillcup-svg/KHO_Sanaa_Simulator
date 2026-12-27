@@ -2,6 +2,7 @@ import type { CameraMode, InputState, TimeMode, VehicleId, VehicleTelemetry, Wea
 
 export interface HudCallbacks {
   onStartDrive: () => void;
+  onPauseDrive: () => void;
   onVehicleChange: (v: VehicleId) => void;
   onColorChange: (hex: string) => void;
   onTimeChange: (t: TimeMode) => void;
@@ -38,7 +39,7 @@ export class HudController {
       if (e.code === 'KeyC') this.cb.onCycleCamera();
       if (e.code === 'KeyM') this.cb.onToggleMute();
       if (e.code === 'KeyR') this.cb.onRespawnCheckpoint();
-      if (e.code === 'KeyP' || e.code === 'Escape') this.toggleGarage(true);
+      if (e.code === 'KeyP' || e.code === 'Escape') { this.toggleGarage(true); this.cb.onPauseDrive(); }
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
 
@@ -64,7 +65,7 @@ export class HudController {
       this.toggleGarage(false);
       this.cb.onStartDrive();
     });
-    document.getElementById('btn-pause')?.addEventListener('click', () => this.toggleGarage(true));
+    document.getElementById('btn-pause')?.addEventListener('click', () => { this.toggleGarage(true); this.cb.onPauseDrive(); });
     document.getElementById('btn-cam')?.addEventListener('click', () => this.cb.onCycleCamera());
     document.getElementById('btn-mute')?.addEventListener('click', (e) => {
       const muted = this.cb.onToggleMute();

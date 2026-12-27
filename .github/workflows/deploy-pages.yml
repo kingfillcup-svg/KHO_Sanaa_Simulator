@@ -29,6 +29,7 @@ jobs:
           pip install -r gis-pipeline/requirements.txt
           python3 gis-pipeline/build_sanaa_world.py
           python3 -m unittest discover -s gis-pipeline/tests -v
+          python3 assets-shared/build_glb_vehicles.py
 
       - uses: actions/setup-node@v4
         with:

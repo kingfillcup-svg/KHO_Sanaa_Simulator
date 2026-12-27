@@ -1,39 +1,12 @@
 import * as THREE from 'three';
 import type { CameraMode, TimeMode, VehicleId, WeatherMode, WorldManifest } from './types/world';
 import { ChunkStreamer } from './world/ChunkStreamer';
+import { SkyEnvironment } from './world/SkyEnvironment';
+import { TrafficManager } from './world/TrafficManager';
 import { VehiclePhysics } from './physics/VehiclePhysics';
 import { buildVehicleRig, type BuiltVehicle } from './vehicles/VehicleBuilder';
 import { EngineAudio } from './audio/EngineAudio';
 import { HudController } from './ui/HudController';
-
-function createSkyEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene();
-  const skyGeo = new THREE.SphereGeometry(50, 16, 12);
-  const skyMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, side: THREE.BackSide });
-  envScene.add(new THREE.Mesh(skyGeo, skyMat));
-
-  const groundDisk = new THREE.Mesh(
-    new THREE.CircleGeometry(48, 16),
-    new THREE.MeshBasicMaterial({ color: 0xc2b296, side: THREE.DoubleSide })
-  );
-  groundDisk.rotation.x = -Math.PI / 2;
-  groundDisk.position.y = -2;
-  envScene.add(groundDisk);
-
-  const sunOrb = new THREE.Mesh(
-    new THREE.SphereGeometry(4, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xfffbeb })
-  );
-  sunOrb.position.set(18, 28, 14);
-  envScene.add(sunOrb);
-
-  const rt = pmrem.fromScene(envScene, 0.04);
-  skyGeo.dispose();
-  skyMat.dispose();
-  pmrem.dispose();
-  return rt.texture;
-}
 
 async function bootstrap(): Promise<void> {
   const container = document.getElementById('app')!;
@@ -42,27 +15,25 @@ async function bootstrap(): Promise<void> {
   const manifest = (await res.json()) as WorldManifest;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x93c5fd);
-  scene.fog = new THREE.FogExp2(0xbfdbfe, 0.0020);
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 750);
 
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 700);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  // PMREM Sky Reflections for clearcoat paint, glass & chrome
-  scene.environment = createSkyEnvironment(renderer);
+  // Atmospheric Gradient Sky Dome + PMREM Reflections + 3D Sana'a Mountains (Nuqum & Ayban)
+  const skyEnv = new SkyEnvironment(scene, renderer);
 
   const hemi = new THREE.HemisphereLight(0xf8fafc, 0x857562, 0.95);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
+  const sun = new THREE.DirectionalLight(0xfffbeb, 1.4);
   sun.position.set(60, 120, 45);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -76,7 +47,7 @@ async function bootstrap(): Promise<void> {
   scene.add(sun);
   scene.add(sun.target);
 
-  // Dynamic highland ground plane that follows DEM elevation every frame (NEVER swallows road!)
+  // Dynamic highland ground plane that follows DEM elevation every frame
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(4000, 4000),
     new THREE.MeshStandardMaterial({ color: 0xc2b296, roughness: 0.96 })
@@ -99,6 +70,10 @@ async function bootstrap(): Promise<void> {
   let vehicleRig: BuiltVehicle = await buildVehicleRig(currentVehicleId, currentColor);
   scene.add(vehicleRig.root);
 
+  // Phase 2 Yemeni AI Traffic (HiAce Minibuses + Sana'a Yellow Taxis from real .glb assets)
+  const traffic = new TrafficManager(scene);
+  void traffic.init(streamer, spawn.x, spawn.z);
+
   const audio = new EngineAudio();
   let driving = false;
   let elapsedSec = 0;
@@ -108,36 +83,53 @@ async function bootstrap(): Promise<void> {
   let orbitAngle = spawn.yaw + 0.65;
   let shakeTimer = 0;
 
+  let curTime: TimeMode = 'day';
+  let curWeather: WeatherMode = 'partly_cloudy';
+
   const applyEnvironment = (time: TimeMode, weather: WeatherMode) => {
+    skyEnv.apply(time, weather);
     streamer.setWeather(weather);
     physics.setWeather(weather);
-    const fogDensity = weather === 'fog' ? 0.0080 : weather === 'rain' ? 0.0042 : 0.0020;
+    const lightsOn = time === 'night' || time === 'sunset' || weather === 'fog';
+    vehicleRig.setHeadlights(lightsOn);
+
     if (time === 'night') {
-      scene.background = new THREE.Color(0x0f172a);
-      scene.fog = new THREE.FogExp2(0x0f172a, fogDensity);
-      sun.intensity = 0.25;
-      hemi.intensity = 0.35;
+      sun.intensity = 0.22;
+      hemi.intensity = 0.32;
     } else if (time === 'sunset') {
-      scene.background = new THREE.Color(0xf59e0b);
-      scene.fog = new THREE.FogExp2(0xfdba74, fogDensity);
-      sun.intensity = 0.95;
-      hemi.intensity = 0.65;
+      sun.intensity = 0.98;
+      hemi.intensity = 0.68;
     } else {
-      scene.background = new THREE.Color(weather === 'rain' ? 0x64748b : 0x93c5fd);
-      scene.fog = new THREE.FogExp2(weather === 'rain' ? 0x64748b : 0xbfdbfe, fogDensity);
-      sun.intensity = weather === 'rain' ? 0.65 : 1.35;
+      sun.intensity = weather === 'rain' ? 0.65 : 1.4;
       hemi.intensity = 0.95;
     }
   };
 
-  let curTime: TimeMode = 'day';
-  let curWeather: WeatherMode = 'partly_cloudy';
-
+  let swapSeq = 0;
   const swapVehicle = async () => {
+    const mySeq = ++swapSeq;
+    const nextRig = await buildVehicleRig(currentVehicleId, currentColor);
+    if (mySeq !== swapSeq) {
+      nextRig.dispose();
+      return;
+    }
     scene.remove(vehicleRig.root);
-    vehicleRig = await buildVehicleRig(currentVehicleId, currentColor);
+    vehicleRig.dispose();
+    vehicleRig = nextRig;
     scene.add(vehicleRig.root);
     physics.setVehicle(currentVehicleId);
+    const lightsOn = curTime === 'night' || curTime === 'sunset' || curWeather === 'fog';
+    vehicleRig.setHeadlights(lightsOn);
+  };
+
+  const triggerImpact = (intensity: number) => {
+    shakeTimer = Math.max(shakeTimer, 0.22);
+    if (impactFlash) {
+      impactFlash.style.opacity = String(Math.min(0.85, intensity));
+      setTimeout(() => {
+        if (impactFlash) impactFlash.style.opacity = '0';
+      }, 140);
+    }
   };
 
   const startBtn = document.getElementById('btn-start') as HTMLButtonElement | null;
@@ -152,13 +144,24 @@ async function bootstrap(): Promise<void> {
       driving = true;
       audio.unlock();
     },
+    onPauseDrive: () => {
+      driving = false;
+      audio.update(0);
+    },
     onVehicleChange: (v) => {
       currentVehicleId = v;
+      if (v === 'camry_2005') {
+        currentColor = '#b8c6cf';
+        document.querySelectorAll<HTMLElement>('[data-color]').forEach((b) => {
+          b.classList.toggle('selected', b.dataset.color === '#b8c6cf');
+        });
+      }
       void swapVehicle();
     },
     onColorChange: (hex) => {
       currentColor = hex;
-      void swapVehicle();
+      // Instant zero-reload live PBR clearcoat paint update!
+      vehicleRig.setPaintColor(hex);
     },
     onTimeChange: (t) => {
       curTime = t;
@@ -169,7 +172,14 @@ async function bootstrap(): Promise<void> {
       applyEnvironment(curTime, curWeather);
     },
     onCycleCamera: () => {
-      cameraMode = cameraMode === 'chase' ? 'hood' : cameraMode === 'hood' ? 'far' : 'chase';
+      cameraMode =
+        cameraMode === 'chase'
+          ? 'cockpit'
+          : cameraMode === 'cockpit'
+            ? 'hood'
+            : cameraMode === 'hood'
+              ? 'far'
+              : 'chase';
       return cameraMode;
     },
     onToggleMute: () => audio.toggleMute(),
@@ -185,6 +195,7 @@ async function bootstrap(): Promise<void> {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  const desiredCamPos = new THREE.Vector3();
   let prevMs = performance.now();
   const loop = (nowMs: number) => {
     requestAnimationFrame(loop);
@@ -192,38 +203,45 @@ async function bootstrap(): Promise<void> {
     prevMs = nowMs;
 
     const input = driving ? hud.sampleInput() : { throttle: 0, brake: 0, steer: 0, handbrake: true };
-    const roadFrame = streamer.queryRoadFrameAt(vehicleRig.root.position.x, vehicleRig.root.position.z);
+    const physPos = physics.getPosition();
+    const roadFrame = streamer.queryRoadFrameAt(physPos.x, physPos.z);
     const tel = physics.step(dt, input, roadFrame);
 
-    // Track highland ground & moving sun shadows with DEM elevation every frame
+    // Update Yemeni AI Traffic & check collisions
+    const tHit = traffic.update(dt, streamer, tel.x, tel.z);
+    if (driving && tHit.hit) {
+      const imp = physics.applyTrafficBounce(tHit.nx, tHit.nz);
+      triggerImpact(imp);
+    }
+
+    // Track sky dome, Nuqum/Ayban mountain basin, DEM ground, & moving sun shadows
+    skyEnv.followPlayer(tel.x, roadFrame.groundY, tel.z);
     ground.position.set(tel.x, roadFrame.groundY - 3.2, tel.z);
     sun.position.set(tel.x + 55, roadFrame.groundY + 110, tel.z + 40);
     sun.target.position.set(tel.x, roadFrame.groundY, tel.z);
 
-    if (tel.impactIntensity > 0.12) {
-      shakeTimer = Math.max(shakeTimer, 0.22);
-      if (impactFlash) {
-        impactFlash.style.opacity = String(Math.min(0.85, tel.impactIntensity));
-        setTimeout(() => {
-          if (impactFlash) impactFlash.style.opacity = '0';
-        }, 140);
-      }
-    }
+    if (tel.impactIntensity > 0.12) triggerImpact(tel.impactIntensity);
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
+    // Update vehicle transform, wheels, cockpit steering wheel & live brake lights
     vehicleRig.root.position.set(tel.x, tel.y - 0.52, tel.z);
     vehicleRig.root.rotation.order = 'YXZ';
     vehicleRig.root.rotation.set(tel.pitch, tel.yaw, tel.roll);
+    vehicleRig.setBrakeLights(input.brake > 0 || input.handbrake);
+
+    if (vehicleRig.steeringWheel) {
+      vehicleRig.steeringWheel.rotation.z = tel.steerAngle * 2.8;
+    }
 
     for (const fw of vehicleRig.frontWheels) {
       fw.rotation.y = tel.steerAngle;
       fw.children.forEach((c) => {
-        c.rotation.x = tel.wheelSpin;
+        c.rotation.x = -tel.wheelSpin;
       });
     }
     for (const rw of vehicleRig.rearWheels) {
       rw.children.forEach((c) => {
-        c.rotation.x = tel.wheelSpin;
+        c.rotation.x = -tel.wheelSpin;
       });
     }
 
@@ -238,20 +256,38 @@ async function bootstrap(): Promise<void> {
         void streamer.updateAround(tel.x, tel.z, 2);
       }
 
-      const backDist = cameraMode === 'hood' ? 0.5 : cameraMode === 'far' ? 11.5 : 7.8;
-      const camH = cameraMode === 'hood' ? 2.0 : cameraMode === 'far' ? 5.2 : 3.3;
+      const sinY = Math.sin(tel.yaw);
+      const cosY = Math.cos(tel.yaw);
       const shakeX = shakeTimer > 0 ? (Math.random() - 0.5) * 0.35 : 0;
       const shakeY = shakeTimer > 0 ? (Math.random() - 0.5) * 0.22 : 0;
-      const desired = new THREE.Vector3(
-        tel.x + Math.sin(tel.yaw) * backDist + shakeX,
-        tel.y + camH + shakeY,
-        tel.z + Math.cos(tel.yaw) * backDist
-      );
-      camera.position.lerp(desired, Math.min(1, dt * 8.5));
-      camera.lookAt(tel.x - Math.sin(tel.yaw) * 16, tel.y + 1.15, tel.z - Math.cos(tel.yaw) * 16);
+
+      const targetFov = cameraMode === 'cockpit' ? 66 : 58 + Math.min(13, (tel.speedKmh / 185) * 13);
+      if (Math.abs(camera.fov - targetFov) > 0.06) {
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5.0);
+        camera.updateProjectionMatrix();
+      }
+
+      if (cameraMode === 'cockpit') {
+        const seatH = currentVehicleId === 'shas_2026' ? 1.56 : 1.18;
+        const driverLeft = -0.38;
+        const camX = tel.x + cosY * driverLeft + sinY * 0.18 + shakeX * 0.3;
+        const camZ = tel.z - sinY * driverLeft + cosY * 0.18;
+        camera.position.set(camX, tel.y - 0.52 + seatH + shakeY * 0.3, camZ);
+        camera.lookAt(tel.x - sinY * 25, tel.y - 0.52 + seatH - 0.12, tel.z - cosY * 25);
+      } else {
+        const backDist = cameraMode === 'hood' ? 0.5 : cameraMode === 'far' ? 11.5 : 7.8;
+        const camH = cameraMode === 'hood' ? 2.0 : cameraMode === 'far' ? 5.2 : 3.3;
+        desiredCamPos.set(
+          tel.x + sinY * backDist + shakeX,
+          tel.y + camH + shakeY,
+          tel.z + cosY * backDist
+        );
+        camera.position.lerp(desiredCamPos, Math.min(1, dt * 8.5));
+        camera.lookAt(tel.x - sinY * 16, tel.y + 1.15, tel.z - cosY * 16);
+      }
     } else {
       orbitAngle += dt * 0.25;
-      camera.position.set(tel.x + Math.sin(orbitAngle) * 7.2, tel.y + 2.5, tel.z + Math.cos(orbitAngle) * 7.2);
+      camera.position.set(tel.x + Math.sin(orbitAngle) * 7.2, tel.y + 2.4, tel.z + Math.cos(orbitAngle) * 7.2);
       camera.lookAt(tel.x, tel.y + 0.95, tel.z);
     }
 

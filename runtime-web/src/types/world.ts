@@ -1,8 +1,8 @@
-export type VehicleId = 'shas_2026' | 'camry_se';
+export type VehicleId = 'shas_2026' | 'camry_2005' | 'camry_se';
 export type TimeMode = 'day' | 'sunset' | 'night' | 'dynamic';
 export type WeatherMode = 'partly_cloudy' | 'fog' | 'rain';
 export type QualityMode = 'perf' | 'balanced' | 'high';
-export type CameraMode = 'chase' | 'hood' | 'far';
+export type CameraMode = 'chase' | 'cockpit' | 'hood' | 'far';
 
 export interface WorldManifest {
   schema_version: string;

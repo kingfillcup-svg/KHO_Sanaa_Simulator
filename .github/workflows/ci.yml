@@ -1,8 +1,6 @@
 name: KHO Sanaa Simulator CI
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
 

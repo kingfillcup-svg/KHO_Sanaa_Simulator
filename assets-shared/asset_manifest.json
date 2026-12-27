@@ -101,5 +101,137 @@
       "glb_path": "landmarks/kho_garage.glb",
       "enterable_portal_supported": true
     }
+  },
+  "phase2_glb_vehicles": {
+    "shas_2026": {
+      "glb_path": "vehicles/shas_2026.glb",
+      "web_path": "./assets/vehicles/shas_2026.glb",
+      "bytes": 180684,
+      "triangles": 4436,
+      "nodes": [
+        "body_paint",
+        "cabin_glass",
+        "interior_cabin",
+        "steering_wheel",
+        "trim_parts",
+        "chrome_parts",
+        "heritage_stripes",
+        "spare_assembly",
+        "headlight_l",
+        "headlight_r",
+        "taillight_l",
+        "taillight_r",
+        "indicators",
+        "plate_anchor",
+        "brand_anchor",
+        "wheel_fl",
+        "wheel_fr",
+        "wheel_rl",
+        "wheel_rr"
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    "camry_2005": {
+      "glb_path": "vehicles/camry_2005.glb",
+      "web_path": "./assets/vehicles/camry_2005.glb",
+      "bytes": 320068,
+      "triangles": 3344,
+      "nodes": [
+        "body_paint",
+        "camry_photo_skin",
+        "steering_wheel",
+        "trim_parts",
+        "chrome_parts",
+        "headlight_l",
+        "headlight_r",
+        "taillight_l",
+        "taillight_r",
+        "wheel_fl",
+        "wheel_fl_rim_photo",
+        "wheel_fr",
+        "wheel_fr_rim_photo",
+        "wheel_rl",
+        "wheel_rl_rim_photo",
+        "wheel_rr",
+        "wheel_rr_rim_photo"
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    "camry_se": {
+      "glb_path": "vehicles/camry_se.glb",
+      "web_path": "./assets/vehicles/camry_se.glb",
+      "bytes": 141048,
+      "triangles": 3692,
+      "nodes": [
+        "body_paint",
+        "cabin_glass",
+        "steering_wheel",
+        "trim_parts",
+        "chrome_parts",
+        "headlight_l",
+        "headlight_r",
+        "taillight_l",
+        "taillight_r",
+        "plate_anchor",
+        "brand_anchor",
+        "wheel_fl",
+        "wheel_fr",
+        "wheel_rl",
+        "wheel_rr"
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    "hiace_bus": {
+      "glb_path": "vehicles/hiace_bus.glb",
+      "web_path": "./assets/vehicles/hiace_bus.glb",
+      "bytes": 120412,
+      "triangles": 3228,
+      "nodes": [
+        "body_paint",
+        "cabin_glass",
+        "bus_stripe",
+        "trim_parts",
+        "headlight_l",
+        "headlight_r",
+        "taillight_l",
+        "taillight_r",
+        "wheel_fl",
+        "wheel_fr",
+        "wheel_rl",
+        "wheel_rr"
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    "sanaa_taxi": {
+      "glb_path": "vehicles/sanaa_taxi.glb",
+      "web_path": "./assets/vehicles/sanaa_taxi.glb",
+      "bytes": 121432,
+      "triangles": 3240,
+      "nodes": [
+        "body_paint",
+        "cabin_glass",
+        "taxi_sign",
+        "trim_parts",
+        "headlight_l",
+        "headlight_r",
+        "taillight_l",
+        "taillight_r",
+        "wheel_fl",
+        "wheel_fr",
+        "wheel_rl",
+        "wheel_rr"
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    }
   }
 }
