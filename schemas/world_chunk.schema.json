@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://khodesign.local/schemas/world_chunk.schema.json",
+  "title": "KHO Sanaa 3D World Chunk Schema v1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "corridor_id",
+    "cx",
+    "cz",
+    "chunk_size_m",
+    "road_segments",
+    "buildings",
+    "pois",
+    "traffic_nodes",
+    "traffic_edges",
+    "pedestrian_walkways"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "corridor_id": {
+      "type": "string"
+    },
+    "cx": {
+      "type": "integer"
+    },
+    "cz": {
+      "type": "integer"
+    },
+    "chunk_size_m": {
+      "type": "number",
+      "minimum": 50
+    },
+    "road_segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "p0",
+          "p1",
+          "width_m",
+          "lanes_per_dir",
+          "median_width_m",
+          "surface",
+          "is_roundabout"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "p0": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "p1": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "width_m": {
+            "type": "number",
+            "minimum": 6
+          },
+          "lanes_per_dir": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "median_width_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "surface": {
+            "type": "string",
+            "enum": [
+              "asphalt",
+              "interlock",
+              "dirt"
+            ]
+          },
+          "is_roundabout": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "footprint_enu",
+          "base_y",
+          "height_m",
+          "floors",
+          "facade_yaw_rad",
+          "ground_shop_type",
+          "sign_text",
+          "interior_portal_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "osm",
+              "ms_footprints",
+              "poi_landmark",
+              "procedural_fill"
+            ]
+          },
+          "footprint_enu": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "base_y": {
+            "type": "number"
+          },
+          "height_m": {
+            "type": "number",
+            "minimum": 3.0
+          },
+          "floors": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "facade_yaw_rad": {
+            "type": "number"
+          },
+          "ground_shop_type": {
+            "type": "string"
+          },
+          "sign_text": {
+            "type": "string"
+          },
+          "interior_portal_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "pois": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name_ar",
+          "category",
+          "tier",
+          "position_enu",
+          "yaw_rad",
+          "prefab_id",
+          "enterable_portal_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name_ar": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "position_enu": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "yaw_rad": {
+            "type": "number"
+          },
+          "prefab_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "enterable_portal_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "traffic_nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pos",
+          "lane_dir",
+          "speed_limit_kmh"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pos": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "lane_dir": {
+            "type": "string",
+            "enum": [
+              "northbound",
+              "southbound",
+              "roundabout"
+            ]
+          },
+          "speed_limit_kmh": {
+            "type": "number",
+            "minimum": 20
+          }
+        }
+      }
+    },
+    "traffic_edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "length_m"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "length_m": {
+            "type": "number",
+            "minimum": 0.1
+          }
+        }
+      }
+    },
+    "pedestrian_walkways": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "side",
+          "p0",
+          "p1",
+          "width_m"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "east",
+              "west",
+              "median"
+            ]
+          },
+          "p0": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "p1": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "width_m": {
+            "type": "number",
+            "minimum": 1.2
+          }
+        }
+      }
+    }
+  }
+}

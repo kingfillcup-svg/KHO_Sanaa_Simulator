@@ -1,0 +1,6 @@
+; Engine configuration file — KHO Sana'a 3D Native Runtime (Godot 4.3)
+config_version=5
+
+[application]
+config/name="KHO Sanaa 3D Simulator"
+config/features=PackedStringArray("4.3", "Mobile")

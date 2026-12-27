@@ -1,0 +1,214 @@
+{
+  "corridor_id": "hizyaz_sabeen",
+  "corridor_name_ar": "طريق حزيز — ميدان السبعين (صنعاء)",
+  "origin_wgs84": {
+    "lat": 15.24701,
+    "lon": 44.25899,
+    "elev_m": 2310.0
+  },
+  "corridor_waypoints_wgs84": [
+    {
+      "id": "wp_01_hizyaz_gate",
+      "name_ar": "بوابة حزيز",
+      "lat": 15.24701,
+      "lon": 44.25899,
+      "elev_m": 2310.0,
+      "is_roundabout": false
+    },
+    {
+      "id": "wp_02_hizyaz_north",
+      "name_ar": "شارع حزيز",
+      "lat": 15.2585,
+      "lon": 44.2538,
+      "elev_m": 2302.0,
+      "is_roundabout": false
+    },
+    {
+      "id": "wp_03_dar_salm_south",
+      "name_ar": "مدخل دار سلم",
+      "lat": 15.2702,
+      "lon": 44.2481,
+      "elev_m": 2292.0,
+      "is_roundabout": false
+    },
+    {
+      "id": "wp_04_dar_salm_rb",
+      "name_ar": "جولة دار سلم",
+      "lat": 15.28,
+      "lon": 44.24278,
+      "elev_m": 2285.0,
+      "is_roundabout": true
+    },
+    {
+      "id": "wp_05_taiz_mid",
+      "name_ar": "شارع تعز — ٤٥",
+      "lat": 15.2924,
+      "lon": 44.2312,
+      "elev_m": 2276.0,
+      "is_roundabout": false
+    },
+    {
+      "id": "wp_06_jawlat_45",
+      "name_ar": "جولة ٤٥",
+      "lat": 15.3028,
+      "lon": 44.2215,
+      "elev_m": 2268.0,
+      "is_roundabout": true
+    },
+    {
+      "id": "wp_07_sabeen_approach",
+      "name_ar": "شارع السبعين",
+      "lat": 15.3135,
+      "lon": 44.2118,
+      "elev_m": 2258.0,
+      "is_roundabout": false
+    },
+    {
+      "id": "wp_08_jawlat_sabeen",
+      "name_ar": "جولة السبعين",
+      "lat": 15.3202,
+      "lon": 44.2054,
+      "elev_m": 2253.0,
+      "is_roundabout": true
+    },
+    {
+      "id": "wp_09_sabeen_square",
+      "name_ar": "ميدان السبعين",
+      "lat": 15.32389,
+      "lon": 44.2025,
+      "elev_m": 2250.0,
+      "is_roundabout": false
+    },
+    {
+      "id": "wp_10_alsaleh_mosque",
+      "name_ar": "جامع الصالح",
+      "lat": 15.3275,
+      "lon": 44.2069,
+      "elev_m": 2251.0,
+      "is_roundabout": false
+    }
+  ],
+  "real_pois": [
+    {
+      "id": "poi_maghribi",
+      "name_ar": "محطة المغربي للمحروقات",
+      "category": "fuel_station",
+      "lat": 15.2492,
+      "lon": 44.2581,
+      "side": "right",
+      "prefab_id": "prefab_fuel_station_yemeni",
+      "enterable_portal_id": "portal_fuel_maghribi",
+      "checkpoint": true
+    },
+    {
+      "id": "poi_kho_hq",
+      "name_ar": "KHO DESIGN — ورشة وكراج التعديل",
+      "category": "garage",
+      "lat": 15.2528,
+      "lon": 44.25645,
+      "side": "right",
+      "prefab_id": "prefab_kho_garage",
+      "enterable_portal_id": "portal_kho_garage",
+      "checkpoint": false
+    },
+    {
+      "id": "poi_nada_ph",
+      "name_ar": "صيدلية الندى",
+      "category": "pharmacy",
+      "lat": 15.2569,
+      "lon": 44.2544,
+      "side": "left",
+      "prefab_id": null,
+      "enterable_portal_id": null,
+      "checkpoint": false
+    },
+    {
+      "id": "poi_tannour",
+      "name_ar": "مخبز التنور الآلي",
+      "category": "bakery",
+      "lat": 15.2645,
+      "lon": 44.25095,
+      "side": "right",
+      "prefab_id": null,
+      "enterable_portal_id": null,
+      "checkpoint": false
+    },
+    {
+      "id": "poi_hatem",
+      "name_ar": "محطة حاتم للمحروقات",
+      "category": "fuel_station",
+      "lat": 15.2788,
+      "lon": 44.2436,
+      "side": "right",
+      "prefab_id": "prefab_fuel_station_yemeni",
+      "enterable_portal_id": "portal_fuel_hatem",
+      "checkpoint": true
+    },
+    {
+      "id": "poi_darsalm",
+      "name_ar": "جولة دار سلم",
+      "category": "roundabout",
+      "lat": 15.28,
+      "lon": 44.24278,
+      "side": "center",
+      "prefab_id": null,
+      "enterable_portal_id": null,
+      "checkpoint": true
+    },
+    {
+      "id": "poi_aseel",
+      "name_ar": "مطعم الأصيل الشعبي",
+      "category": "restaurant",
+      "lat": 15.2898,
+      "lon": 44.2338,
+      "side": "left",
+      "prefab_id": null,
+      "enterable_portal_id": "portal_restaurant_aseel",
+      "checkpoint": false
+    },
+    {
+      "id": "poi_alam_gaz",
+      "name_ar": "محطة عالم الغاز",
+      "category": "fuel_station",
+      "lat": 15.3016,
+      "lon": 44.22275,
+      "side": "right",
+      "prefab_id": "prefab_fuel_station_yemeni",
+      "enterable_portal_id": "portal_fuel_alam_gaz",
+      "checkpoint": true
+    },
+    {
+      "id": "poi_jawlat45",
+      "name_ar": "جولة ٤٥",
+      "category": "roundabout",
+      "lat": 15.3028,
+      "lon": 44.2215,
+      "side": "center",
+      "prefab_id": null,
+      "enterable_portal_id": null,
+      "checkpoint": true
+    },
+    {
+      "id": "poi_sabeen_rb",
+      "name_ar": "جولة السبعين",
+      "category": "roundabout",
+      "lat": 15.3202,
+      "lon": 44.2054,
+      "side": "center",
+      "prefab_id": null,
+      "enterable_portal_id": null,
+      "checkpoint": true
+    },
+    {
+      "id": "poi_alsaleh",
+      "name_ar": "جامع الصالح — ميدان السبعين",
+      "category": "landmark_mosque",
+      "lat": 15.3275,
+      "lon": 44.2069,
+      "side": "right",
+      "prefab_id": "prefab_alsaleh_mosque",
+      "enterable_portal_id": null,
+      "checkpoint": true
+    }
+  ]
+}

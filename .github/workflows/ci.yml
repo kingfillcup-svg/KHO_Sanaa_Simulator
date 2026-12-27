@@ -1,0 +1,36 @@
+name: KHO Sanaa Simulator CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  gis-pipeline-quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install GIS dependencies
+        run: pip install -r gis-pipeline/requirements.txt
+      - name: Bake Sanaa World & Validate JSON Schema
+        run: python3 gis-pipeline/build_sanaa_world.py
+      - name: Run GIS Forensic Unit Tests
+        run: python3 -m unittest discover -s gis-pipeline/tests -v
+
+  runtime-web-quality-gate:
+    runs-on: ubuntu-latest
+    needs: gis-pipeline-quality-gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install & Typecheck + Build Web Runtime
+        working-directory: runtime-web
+        run: |
+          npm install
+          npm run build

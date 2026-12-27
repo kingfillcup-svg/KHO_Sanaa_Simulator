@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محاكي صنعاء 3D — حزيز إلى السبعين | KHO DESIGN</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: Tahoma, Arial, sans-serif; color: #f8fafc; }
+
+    /* Side-Panel Garage */
+    #garage-panel {
+      position: fixed; top: 16px; right: 16px; bottom: 16px; width: min(390px, calc(100vw - 32px));
+      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 18px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; z-index: 20;
+    }
+    .brand-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 10px; }
+    .brand-title { font-weight: 700; font-size: 16px; color: #facc15; }
+    .brand-sub { font-size: 12px; color: #cbd5e1; }
+    .sec-lbl { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pick-btn {
+      background: rgba(30, 41, 59, 0.85); color: #f8fafc; border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 10px; padding: 9px 8px; font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    .pick-btn.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.16); color: #fef08a; font-weight: 700; }
+    .swatches { display: flex; gap: 8px; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #475569; cursor: pointer; }
+    .swatch.selected { border-color: #facc15; transform: scale(1.12); }
+    #btn-start {
+      margin-top: auto; background: linear-gradient(135deg, #f59e0b, #eab308); color: #0f172a;
+      border: none; border-radius: 12px; padding: 13px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+
+    /* Cinema Driving HUD */
+    #drive-hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    #drive-hud button { pointer-events: auto; }
+    .top-center { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .pill { background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.28); border-radius: 999px; padding: 6px 14px; font-size: 13px; display: flex; gap: 14px; white-space: nowrap; }
+    .top-right { position: fixed; top: 12px; right: 12px; display: flex; gap: 6px; align-items: center; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 11px; background: rgba(15,23,42,0.84); border: 1px solid rgba(148,163,184,0.3); color: #f8fafc; font-size: 17px; cursor: pointer; }
+    .top-left { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+    #hud-radar { width: 84px; height: 84px; border-radius: 50%; border: 2px solid #facc15; }
+    .speed-box { background: rgba(15,23,42,0.84); border: 1px solid rgba(148,163,184,0.28); border-radius: 12px; padding: 6px 12px; min-width: 116px; }
+    .speed-row { display: flex; align-items: baseline; gap: 6px; }
+    #hud-gear { background: #facc15; color: #0f172a; font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 13px; }
+    #hud-speed { font-size: 26px; font-weight: 700; }
+    .rpm-bar { height: 5px; background: #334155; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    #hud-rpm-fill { height: 100%; width: 20%; background: linear-gradient(90deg, #22c55e, #facc15, #ef4444); }
+
+    .steer-pad { position: fixed; bottom: 18px; left: 18px; display: flex; gap: 12px; }
+    .steer-btn {
+      width: 68px; height: 68px; border-radius: 50%; background: rgba(15,23,42,0.72);
+      border: 2px dashed rgba(248,250,252,0.65); color: #fff; font-size: 28px; cursor: pointer;
+    }
+    .steer-btn.active { background: rgba(250, 204, 21, 0.35); border-color: #facc15; }
+
+    .pedal-pad { position: fixed; bottom: 18px; right: 18px; display: flex; gap: 14px; align-items: flex-end; }
+    .pedal-btn { background: transparent; border: none; padding: 0; cursor: pointer; }
+    .pedal-btn.active { transform: scale(0.93); }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <aside id="garage-panel">
+    <div class="brand-bar">
+      <div>
+        <div class="brand-title">محاكي صنعاء 3D — حزيز إلى السبعين</div>
+        <div class="brand-sub">KHO DESIGN • م. خطاب عبدالرحمن العمري</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">المركبة</div>
+      <div class="row-2">
+        <button class="pick-btn selected" data-vehicle="shas_2026">تويوتا شاص 2026</button>
+        <button class="pick-btn" data-vehicle="camry_se">تويوتا كامري SE</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">لون الهيكل</div>
+      <div class="swatches">
+        <button class="swatch selected" data-color="#f8fafc" style="background:#f8fafc"></button>
+        <button class="swatch" data-color="#e7dcc5" style="background:#e7dcc5"></button>
+        <button class="swatch" data-color="#b91c1c" style="background:#b91c1c"></button>
+        <button class="swatch" data-color="#1d4ed8" style="background:#1d4ed8"></button>
+        <button class="swatch" data-color="#1e293b" style="background:#1e293b"></button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">الوقت</div>
+      <div class="row-3">
+        <button class="pick-btn selected" data-time="day">نهار</button>
+        <button class="pick-btn" data-time="sunset">غروب</button>
+        <button class="pick-btn" data-time="night">ليل</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">الطقس</div>
+      <div class="row-3">
+        <button class="pick-btn selected" data-weather="partly_cloudy">غائم جزئياً</button>
+        <button class="pick-btn" data-weather="fog">ضباب</button>
+        <button class="pick-btn" data-weather="rain">مطر</button>
+      </div>
+    </div>
+
+    <button id="btn-start">🏁 ابدأ الرحلة من حزيز إلى السبعين</button>
+  </aside>
+
+  <div id="drive-hud">
+    <div class="top-left">
+      <canvas id="hud-radar" width="84" height="84"></canvas>
+      <div class="speed-box">
+        <div class="speed-row">
+          <span id="hud-gear">N</span>
+          <span id="hud-speed">0</span>
+          <span style="font-size:12px;color:#cbd5e1">كم/س</span>
+        </div>
+        <div class="rpm-bar"><div id="hud-rpm-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="top-center">
+      <div class="pill">
+        <span id="hud-dist">0.00 / 11.20 كم</span>
+        <span id="hud-timer">00:00.0</span>
+      </div>
+      <div class="pill" id="hud-landmark">📍 محطة المغربي للمحروقات</div>
+    </div>
+
+    <div class="top-right">
+      <button class="icon-btn" id="btn-mute" title="الصوت">🔊</button>
+      <button class="icon-btn" id="btn-cam" title="الكاميرا">📷</button>
+      <button class="icon-btn" id="btn-respawn" title="العودة للمحطة">⛽</button>
+      <button class="icon-btn" id="btn-pause" title="الكراج">⏸</button>
+    </div>
+
+    <div class="steer-pad">
+      <button class="steer-btn" id="btn-left">‹</button>
+      <button class="steer-btn" id="btn-right">›</button>
+    </div>
+
+    <div class="pedal-pad">
+      <button class="pedal-btn" id="btn-brake" aria-label="فرامل">
+        <svg width="74" height="62" viewBox="0 0 74 62">
+          <rect x="4" y="6" width="66" height="50" rx="12" fill="#cbd5e1" stroke="#0f172a" stroke-width="4" />
+          <line x1="16" y1="20" x2="58" y2="20" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+          <line x1="16" y1="31" x2="58" y2="31" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+          <line x1="16" y1="42" x2="58" y2="42" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button class="pedal-btn" id="btn-gas" aria-label="بنزين">
+        <svg width="56" height="98" viewBox="0 0 56 98">
+          <rect x="4" y="4" width="48" height="90" rx="12" fill="#facc15" stroke="#0f172a" stroke-width="4" />
+          <line x1="14" y1="22" x2="42" y2="22" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          <line x1="14" y1="36" x2="42" y2="36" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          <line x1="14" y1="50" x2="42" y2="50" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          <line x1="14" y1="64" x2="42" y2="64" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          <line x1="14" y1="78" x2="42" y2="78" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "studio": "KHO DESIGN",
+  "author": "Eng. Khattab Abdulrahman Al-Omari",
+  "compression_standard": {
+    "geometry": "KHR_draco_mesh_compression",
+    "textures": "KHR_texture_basisu (KTX2)",
+    "materials": "PBR Metallic-Roughness + ORM + KHR_materials_clearcoat"
+  },
+  "vehicles": {
+    "shas_2026": {
+      "display_name_ar": "تويوتا شاص 2026",
+      "glb_path": "vehicles/shas_2026.glb",
+      "tri_budget": 30000,
+      "vram_ktx2_mb": 8.0,
+      "physics": {
+        "mass_kg": 2280,
+        "max_speed_kmh": 165,
+        "wheelbase_m": 3.18,
+        "track_width_m": 1.56,
+        "suspension_rest_m": 0.38,
+        "suspension_stiffness": 34.0,
+        "center_of_mass_offset": [
+          0.0,
+          -0.35,
+          0.12
+        ]
+      },
+      "sockets": {
+        "driver_seat": [
+          -0.45,
+          1.15,
+          0.2
+        ],
+        "driver_door_exit": [
+          -1.55,
+          0.1,
+          0.2
+        ],
+        "tailgate_brand": [
+          0.0,
+          1.18,
+          2.55
+        ]
+      }
+    },
+    "camry_se": {
+      "display_name_ar": "تويوتا كامري SE",
+      "glb_path": "vehicles/camry_se.glb",
+      "tri_budget": 28000,
+      "vram_ktx2_mb": 7.5,
+      "physics": {
+        "mass_kg": 1540,
+        "max_speed_kmh": 210,
+        "wheelbase_m": 2.82,
+        "track_width_m": 1.59,
+        "suspension_rest_m": 0.24,
+        "suspension_stiffness": 42.0,
+        "center_of_mass_offset": [
+          0.0,
+          -0.42,
+          0.08
+        ]
+      },
+      "sockets": {
+        "driver_seat": [
+          -0.42,
+          0.88,
+          0.15
+        ],
+        "driver_door_exit": [
+          -1.45,
+          0.1,
+          0.15
+        ]
+      }
+    },
+    "hiace_bus": {
+      "display_name_ar": "باص هايس صنعاء (مرور AI)",
+      "glb_path": "vehicles/hiace_bus.glb",
+      "tri_budget": 6000,
+      "vram_ktx2_mb": 2.0
+    },
+    "sanaa_taxi": {
+      "display_name_ar": "تاكسي صنعاء (مرور AI)",
+      "glb_path": "vehicles/sanaa_taxi.glb",
+      "tri_budget": 5500,
+      "vram_ktx2_mb": 2.0
+    }
+  },
+  "landmarks": {
+    "prefab_fuel_station_yemeni": {
+      "glb_path": "landmarks/fuel_station_yemeni.glb",
+      "enterable_portal_supported": true
+    },
+    "prefab_alsaleh_mosque": {
+      "glb_path": "landmarks/alsaleh_mosque.glb",
+      "enterable_portal_supported": false
+    },
+    "prefab_kho_garage": {
+      "glb_path": "landmarks/kho_garage.glb",
+      "enterable_portal_supported": true
+    }
+  }
+}
