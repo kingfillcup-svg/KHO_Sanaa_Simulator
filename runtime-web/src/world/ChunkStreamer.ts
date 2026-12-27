@@ -224,6 +224,7 @@ export class ChunkStreamer {
         lateralOffset: 0,
         halfRoadWidth: 10.5,
         slopePitch: 0,
+        slopePitch: 0,
         isRoundabout: false,
         found: false,
       };
