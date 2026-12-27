@@ -49,3 +49,28 @@
 4. **فحص بصري فعلي** في الوضعين العمودي والأفقي قبل التغليف.
 5. التحقق من ميزانية الـ Draw Calls والذاكرة.
 6. تغليف ZIP سليم (`CRC=PASS`).
+
+---
+
+## Amendment v3.0 (2026-12-27): 14-Phase Ultra-Strict AAA Roadmap & Gate 7 Visual Sign-Off
+
+Following the live Run #4 mobile screenshot autopsy, this Constitution is permanently amended with:
+
+1. **Mandatory Gate 7 — Live Mobile Screenshot Visual Sign-Off**:
+   - Passing build/typecheck/unit tests (Gates 1–6) is **necessary but NOT sufficient** to close any phase.
+   - No phase from `3A` through `12` may be marked complete or skipped until deployed live and visually verified against the phase's visual target on the user's phone.
+2. **14-Phase Strictly-Gated Master Sequence**:
+   - `3A`: Sky, Horizon, Animated Clouds & 3-Layer Sculpted Jabal Nuqum/Ayban Mountains (`camera.far >= 2400m`, `<= 6 DC`).
+   - `3B`: 4-Map PBR Asphalt/Curbs (`Albedo+Normal+Roughness+AO`), Road Decals & Soft Chassis Contact Shadows.
+   - `4A`: 3D Modular Sana'ani Architecture + Parallax Interiors + 3-Row Urban Depth.
+   - `4B`: Instanced Living Street Props (Palms, Lamps, Poles/Wires, Signals, Parked Cars, Awnings).
+   - `5A`: Hero Landmarks & Interactive Fuel Stations (Al-Maghrabi, Hatem, Alam Al-Ghaz, Al-Saleh Mosque, Roundabouts, Al-Sabeen).
+   - `5B`: AAA Curved Sculpted Vehicles (`15k–25k` tris Subdivision/Blender `.glb` + Draco, 3D Interiors, Seamless Photo-Matched Camry 2005).
+   - `6`: Mobile GTA V Post-Processing (Half-Res Selective Bloom, Color Grading, Skid Marks, Exhaust/Dust/Rain, 3 Quality Presets).
+   - `7`: Rapier3D `DynamicRayCastVehicleController` 4-Wheel Suspension, Drift & Damage.
+   - `8`: Living Sana'a Multi-Lane Traffic AI + Expanded Fleet + Sidewalk Pedestrians.
+   - `9`: Multi-Layer RPM Engine Audio, Tire Screech, Horn & Optional Yemeni Radio.
+   - `10`: GTA HUD, Live Vector GPS Minimap & 3D Interactive Garage Studio.
+   - `11`: Gameplay Loop, Hizyaz–Al-Sabeen Missions, Speed Radars & Economy.
+   - `12`: KTX2/Basis + Draco Compression, `LOD0/1/2`, `< 100 DC / 60 FPS` Profiling & Zero-VPN Cloudflare Pages Hosting.
+   - `13 (DORMANT / LOCKED)`: Native Godot 4 Android APK & Windows PC build (`runtime-native-godot/` remains strictly silent until explicit user approval after Phase 12).

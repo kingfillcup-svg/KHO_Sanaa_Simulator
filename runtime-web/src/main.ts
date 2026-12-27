@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { CameraMode, TimeMode, VehicleId, WeatherMode, WorldManifest } from './types/world';
 import { ChunkStreamer } from './world/ChunkStreamer';
 import { SkyEnvironment } from './world/SkyEnvironment';
+import { createHighlandTerrainTextures } from './world/TextureAtlas';
 import { TrafficManager } from './world/TrafficManager';
 import { VehiclePhysics } from './physics/VehiclePhysics';
 import { buildVehicleRig, type BuiltVehicle } from './vehicles/VehicleBuilder';
@@ -15,43 +16,53 @@ async function bootstrap(): Promise<void> {
   const manifest = (await res.json()) as WorldManifest;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 750);
+  // Phase 3A: Expanded camera.far = 3000m so 3-layer Jabal Nuqum & Jabal Ayban mountains never clip
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.25, 3000);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.06;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  // Atmospheric Gradient Sky Dome + PMREM Reflections + 3D Sana'a Mountains (Nuqum & Ayban)
+  // Phase 3A: Rayleigh/Mie Sky Dome + Animated FBM Clouds + 3-Layer Sana'a Mountains + Rich PMREM IBL
   const skyEnv = new SkyEnvironment(scene, renderer);
 
-  const hemi = new THREE.HemisphereLight(0xf8fafc, 0x857562, 0.95);
+  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x9c856b, 0.92);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfffbeb, 1.4);
-  sun.position.set(60, 120, 45);
+  const sun = new THREE.DirectionalLight(0xfff6e5, 1.55);
+  sun.position.set(70, 110, 68);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 260;
-  const d = 55;
+  const d = 46;
   sun.shadow.camera.left = -d;
   sun.shadow.camera.right = d;
   sun.shadow.camera.top = d;
   sun.shadow.camera.bottom = -d;
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.03;
   scene.add(sun);
   scene.add(sun.target);
 
-  // Dynamic highland ground plane that follows DEM elevation every frame
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(4000, 4000),
-    new THREE.MeshStandardMaterial({ color: 0xc2b296, roughness: 0.96 })
-  );
+  // Phase 3A: Textured Sana'a highland terrain skirt with world-locked UV scrolling
+  const GROUND_SIZE = 4600;
+  const GROUND_REPEAT = 92;
+  const terrainTex = createHighlandTerrainTextures();
+  const groundMat = new THREE.MeshStandardMaterial({
+    map: terrainTex.map,
+    bumpMap: terrainTex.bumpMap,
+    bumpScale: 0.65,
+    roughness: 0.94,
+    metalness: 0.02,
+  });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -3.2;
   ground.receiveShadow = true;
@@ -94,16 +105,32 @@ async function bootstrap(): Promise<void> {
     vehicleRig.setHeadlights(lightsOn);
 
     if (time === 'night') {
-      sun.intensity = 0.22;
-      hemi.intensity = 0.32;
+      sun.color.setHex(0x93c5fd);
+      sun.intensity = 0.28;
+      hemi.color.setHex(0x1e293b);
+      hemi.groundColor.setHex(0x0f172a);
+      hemi.intensity = 0.36;
     } else if (time === 'sunset') {
-      sun.intensity = 0.98;
-      hemi.intensity = 0.68;
+      sun.color.setHex(0xffb26b);
+      sun.intensity = 1.25;
+      hemi.color.setHex(0xfdba74);
+      hemi.groundColor.setHex(0x6b4a3a);
+      hemi.intensity = 0.72;
+    } else if (weather === 'rain') {
+      sun.color.setHex(0xdbeafe);
+      sun.intensity = 0.68;
+      hemi.color.setHex(0x94a3b8);
+      hemi.groundColor.setHex(0x57534e);
+      hemi.intensity = 0.85;
     } else {
-      sun.intensity = weather === 'rain' ? 0.65 : 1.4;
-      hemi.intensity = 0.95;
+      sun.color.setHex(0xfff6e5);
+      sun.intensity = weather === 'fog' ? 0.95 : 1.55;
+      hemi.color.setHex(0xdbeafe);
+      hemi.groundColor.setHex(0x9c856b);
+      hemi.intensity = 0.92;
     }
   };
+  applyEnvironment(curTime, curWeather);
 
   let swapSeq = 0;
   const swapVehicle = async () => {
@@ -196,6 +223,7 @@ async function bootstrap(): Promise<void> {
   });
 
   const desiredCamPos = new THREE.Vector3();
+  const uvScale = GROUND_REPEAT / GROUND_SIZE;
   let prevMs = performance.now();
   const loop = (nowMs: number) => {
     requestAnimationFrame(loop);
@@ -214,10 +242,19 @@ async function bootstrap(): Promise<void> {
       triggerImpact(imp);
     }
 
-    // Track sky dome, Nuqum/Ayban mountain basin, DEM ground, & moving sun shadows
+    // Track sky dome, animated clouds, 3-layer Nuqum/Ayban mountains, world-locked terrain UVs & synced sun
+    skyEnv.update(dt);
     skyEnv.followPlayer(tel.x, roadFrame.groundY, tel.z);
     ground.position.set(tel.x, roadFrame.groundY - 3.2, tel.z);
-    sun.position.set(tel.x + 55, roadFrame.groundY + 110, tel.z + 40);
+    terrainTex.map.offset.set(tel.x * uvScale, -tel.z * uvScale);
+    terrainTex.bumpMap.offset.set(tel.x * uvScale, -tel.z * uvScale);
+
+    const sDir = skyEnv.getSunDirection();
+    sun.position.set(
+      tel.x + sDir.x * 135,
+      roadFrame.groundY + Math.max(38, sDir.y * 135),
+      tel.z + sDir.z * 135
+    );
     sun.target.position.set(tel.x, roadFrame.groundY, tel.z);
 
     if (tel.impactIntensity > 0.12) triggerImpact(tel.impactIntensity);

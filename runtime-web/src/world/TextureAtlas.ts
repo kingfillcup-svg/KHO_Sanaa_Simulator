@@ -281,3 +281,89 @@ export function createTailgateBrandTexture(): THREE.CanvasTexture {
   bannerCache.set(key, tex);
   return tex;
 }
+
+/**
+ * Phase 3A: Procedural Sana'a Highland Basin Terrain Albedo + Bump Maps
+ * Replaces flat untextured beige ground plane with authentic dusty ochre earth,
+ * basalt pebble scatter, and dry wadi strata streaks.
+ */
+export function createHighlandTerrainTextures(): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const g = c.getContext('2d')!;
+
+  const b = document.createElement('canvas');
+  b.width = size;
+  b.height = size;
+  const bg = b.getContext('2d')!;
+
+  // Base Sana'a warm highland earth
+  g.fillStyle = '#b9a382';
+  g.fillRect(0, 0, size, size);
+  bg.fillStyle = '#808080';
+  bg.fillRect(0, 0, size, size);
+
+  // Deterministic PRNG so terrain tiles identically across builds
+  let seed = 20260319;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  // Large natural ochre / limestone / sandy patches
+  for (let i = 0; i < 65; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 24 + rand() * 68;
+    const warm = rand() > 0.45;
+    const grad = g.createRadialGradient(x, y, 2, x, y, r);
+    grad.addColorStop(0, warm ? 'rgba(155, 131, 98, 0.34)' : 'rgba(198, 181, 152, 0.32)');
+    grad.addColorStop(1, 'rgba(185, 163, 130, 0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+
+    const bGrad = bg.createRadialGradient(x, y, 2, x, y, r);
+    bGrad.addColorStop(0, warm ? 'rgba(110, 110, 110, 0.35)' : 'rgba(150, 150, 150, 0.35)');
+    bGrad.addColorStop(1, 'rgba(128, 128, 128, 0)');
+    bg.fillStyle = bGrad;
+    bg.beginPath();
+    bg.arc(x, y, r, 0, Math.PI * 2);
+    bg.fill();
+  }
+
+  // Dry erosion streaks & highland basalt gravel scatter
+  for (let i = 0; i < 3800; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const w = 1 + rand() * 3.5;
+    const h = 1 + rand() * 2.5;
+    const dark = rand() > 0.55;
+    g.fillStyle = dark ? 'rgba(84, 70, 54, 0.32)' : 'rgba(222, 206, 178, 0.28)';
+    g.fillRect(x, y, w, h);
+
+    bg.fillStyle = dark ? 'rgba(72, 72, 72, 0.45)' : 'rgba(185, 185, 185, 0.45)';
+    bg.fillRect(x, y, w, h);
+  }
+
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(92, 92);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+
+  const bumpMap = new THREE.CanvasTexture(b);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(92, 92);
+  bumpMap.anisotropy = 4;
+
+  return { map, bumpMap };
+}
